@@ -24,3 +24,6 @@
   .data-table:not(.keep):has(> tbody > tr > td[data-label]) tbody tr:hover { background: var(--surface); }
 }
 .data-table td:has(> .button) { white-space: nowrap; }
+.table-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-8); padding-block: var(--space-4); font: var(--body); }
+.table-pages > output { margin-inline-end: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.table-pages > label { display: inline-flex; align-items: center; gap: var(--space-8); white-space: nowrap; }

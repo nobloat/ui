@@ -6,3 +6,6 @@
 .drop-zone:hover, .drop-zone.dragging { border-color: var(--accent); background: var(--selected); }
 .drop-zone:has(input:focus-visible) { outline: var(--focus); outline-offset: var(--stroke-thick); }
 .drop-zone > input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.file-list { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; font: var(--small); color: var(--text); }
+.file-list:empty { display: none; }
+.file-list > li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); overflow-wrap: anywhere; }

@@ -1,7 +1,8 @@
 main :is(tr, .row-list > li)[data-href] { cursor: pointer; }
 main :is(tr, .row-list > li).sel { background: var(--selected); outline: var(--focus); outline-offset: calc(var(--stroke-thick) * -1); }
+main :is(tbody > tr, .row-list > li):not(.sel) .button > .kbd { display: none; }
 
 .key-help { display: grid; grid-template-columns: auto minmax(50%, 1fr); gap: var(--space-8) var(--space-16); margin: 0; font: var(--body); }
 .key-help > div { display: contents; } .key-help > [hidden] { display: none; }
-.key-help dt { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.key-help dt { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); }
 .key-help dd { margin: 0; }

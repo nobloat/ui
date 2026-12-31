@@ -107,3 +107,40 @@ func TestLayers_upward(t *testing.T) {
 		}
 	}
 }
+
+func TestTablePages(t *testing.T) {
+	table := Table{Columns: []Column{{Label: "Name"}}, Rows: []Row{{Cells: []Node{Plain("a")}}}}
+	for _, pages := range []bool{false, true} {
+		table.Pages = pages
+		h, err := Slot(table)
+		if err != nil || strings.Contains(string(h), " data-pages") != pages {
+			t.Errorf("Pages %v: %s %v", pages, h, err)
+		}
+	}
+}
+
+func TestDropListsFilesWithALabel(t *testing.T) {
+	drop := Drop{Name: "f", What: "Drop files", Allowed: "Any"}
+	if h, err := Slot(drop); err != nil || strings.Contains(string(h), "file-list") {
+		t.Errorf("plain drop: %s %v", h, err)
+	}
+	drop.Label, drop.Key = "<Files>", "a"
+	if h, err := Slot(drop); err != nil || !strings.Contains(string(h), `aria-label="&lt;Files&gt;" data-key="a"`) || !strings.Contains(string(h), "file-list") {
+		t.Errorf("labelled drop: %s %v", h, err)
+	}
+	drop.Label = ""
+	if _, err := Slot(drop); err == nil {
+		t.Error("a key without a label is accepted")
+	}
+}
+
+func TestChordsShowHowTheyArePressed(t *testing.T) {
+	h, err := Slot(Button{Label: "Send", Icon: IconSend, Key: "Ctrl Enter"})
+	if err != nil || !strings.Contains(string(h), `<kbd class="kbd">Ctrl &#43; ↵</kbd>`) || !strings.Contains(string(h), `data-key="Ctrl Enter"`) {
+		t.Errorf("%s %v", h, err)
+	}
+	h, err = Slot(Shortcuts{{Keys: "j k", Label: "Rows"}, {Keys: "Ctrl K", Label: "Commands"}})
+	if err != nil || strings.Count(string(h), "<kbd") != 3 {
+		t.Errorf("%s %v", h, err)
+	}
+}

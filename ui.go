@@ -157,6 +157,10 @@ func CheckKey(k string) error {
 	return nil
 }
 
+func chord(keys string) string {
+	return strings.ReplaceAll(strings.Join(strings.Fields(keys), " + "), "Enter", "↵")
+}
+
 func Slot(n Node) (template.HTML, error) {
 	if n == nil {
 		return "", nil
@@ -1276,10 +1280,10 @@ func (b Button) Render(w io.Writer) error {
 	}
 	v := struct {
 		Button
-		Class, Type, Title string
-		Attrs              template.HTMLAttr
-		IconOnly           bool
-	}{Button: b, Class: "button", Type: "button", IconOnly: b.Look == LookIconOnly}
+		Class, Type, Title, Chord string
+		Attrs                     template.HTMLAttr
+		IconOnly                  bool
+	}{Button: b, Chord: chord(b.Key), Class: "button", Type: "button", IconOnly: b.Look == LookIconOnly}
 	for _, x := range []string{string(b.Kind), string(b.Look)} {
 		if x != "" {
 			v.Class += " " + x
@@ -1297,7 +1301,7 @@ func (b Button) Render(w io.Writer) error {
 	if v.IconOnly {
 		v.Title = string(v.Label)
 		if b.Key != "" {
-			v.Title += " (" + b.Key + ")"
+			v.Title += " (" + chord(b.Key) + ")"
 		}
 	}
 	if b.Off {
@@ -1459,6 +1463,8 @@ func (cs Choices) Render(w io.Writer) error {
 }
 
 type Drop struct {
+	Label    string // with a label the drop area lists the chosen files
+	Key      string
 	Name     string
 	Accept   string
 	Multiple bool
@@ -1469,6 +1475,9 @@ type Drop struct {
 func (d Drop) Render(w io.Writer) error {
 	if d.Name == "" || d.What == "" || d.Allowed == "" {
 		return fmt.Errorf("drop %q: needs a name, what to drop and what is allowed", d.Name)
+	}
+	if err := CheckKey(d.Key); err != nil || d.Key != "" && d.Label == "" {
+		return fmt.Errorf("drop %q: a key needs a label and must not need AltGr", d.Name)
 	}
 	return Exec(w, "components/drop", d)
 }
@@ -2252,6 +2261,7 @@ type Table struct {
 	Columns []Column
 	Rows    []Row
 	Keep    bool
+	Pages   bool // shows long tables 10, 25, 50 or 100 rows at a time
 	Total   string
 	Totals  []Node
 	Attr    map[string]string
@@ -2335,11 +2345,12 @@ func (t Table) Render(w io.Writer) error {
 		Columns []Column
 		Rows    []row
 		Keep    bool
+		Pages   bool
 		Total   string
 		Span    int
 		Totals  []cell
 		Attr    template.HTMLAttr
-	}{t.Columns, rows, t.Keep, t.Total, n - len(t.Totals), totals, attr})
+	}{t.Columns, rows, t.Keep, t.Pages, t.Total, n - len(t.Totals), totals, attr})
 }
 
 type Tabs struct {
@@ -2532,7 +2543,11 @@ func (s Shortcuts) Render(w io.Writer) error {
 		if err := CheckKey(r.Keys); err != nil || r.Keys == "" || r.Label == "" {
 			return fmt.Errorf("help row %q: needs keys a German layout types without AltGr and a label", r.Keys)
 		}
-		v[i] = row{strings.Fields(r.Keys), r.Label, r.Needs}
+		keys := strings.Fields(r.Keys)
+		if keys[0] == "Ctrl" {
+			keys = []string{chord(r.Keys)}
+		}
+		v[i] = row{keys, r.Label, r.Needs}
 	}
 	return Exec(w, "shell/keys-help", v)
 }
@@ -2596,6 +2611,8 @@ func (l Login) render(title string, brand Brand) (template.HTML, error) {
 	return template.HTML(b.String()), err
 }
 
+const helpRows = "main :is(tbody > tr, .row-list > li):is([data-href], :has(a[href], [data-key], [data-row-key]))"
+
 func (p Page) help() (template.HTML, error) {
 	var rows []HelpRow
 	if h := p.Header; p.Login == nil {
@@ -2608,10 +2625,11 @@ func (p Page) help() (template.HTML, error) {
 			}
 		}
 		rows = append(rows, HelpRow{Keys: "/", Label: "Search", Needs: "main input[type=search]"},
-			HelpRow{Keys: "j k", Label: "Move between rows", Needs: "main :is(tr, .row-list > li)[data-href]"},
-			HelpRow{Keys: "Enter", Label: "Open the row", Needs: "main :is(tr, .row-list > li)[data-href]"},
+			HelpRow{Keys: "j k", Label: "Select a row; its keys then show on its buttons", Needs: helpRows},
+			HelpRow{Keys: "Enter", Label: "Open the row", Needs: helpRows},
+			HelpRow{Keys: "s", Label: "Go to the column headers to sort", Needs: "main th :is(a, button)"},
 			HelpRow{Keys: "h l", Label: "Previous or next tab", Needs: "main .tab-bar a"},
-			HelpRow{Keys: "p n", Label: "Previous or next page", Needs: "main .page-nav a"},
+			HelpRow{Keys: "p n", Label: "Previous or next page", Needs: "main :is(.page-nav a, .table-pages)"},
 			HelpRow{Keys: "1 … 9", Label: "Filter", Needs: "main .filter-chip"})
 		if p.Palette != nil {
 			rows = append(rows, HelpRow{Keys: "Ctrl K", Label: "Commands"})
@@ -2619,7 +2637,7 @@ func (p Page) help() (template.HTML, error) {
 		if h.User != nil {
 			rows = append(rows, HelpRow{Keys: "Ctrl ,", Label: "Settings"})
 		}
-		rows = append(rows, HelpRow{Keys: "Esc", Label: "Leave the field, close, or one level up"})
+		rows = append(rows, HelpRow{Keys: "Ctrl Enter", Label: "Confirm the open dialog"}, HelpRow{Keys: "Esc", Label: "Leave the field, close, or one level up"})
 	}
 	return Slot(Dialog{ID: "nb-help", Title: "Keyboard shortcuts", Body: []Node{Shortcuts(append(rows, p.Help...))}})
 }

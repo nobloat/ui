@@ -1,9 +1,26 @@
 {
   const shown = s => [...document.querySelectorAll(s)].filter(el => el.getClientRects().length);
-  const rows = () => shown('main :is(tr, .row-list > li)[data-href]');
+  const rowSel = 'main :is(tbody > tr, .row-list > li)';
+  const rows = () => shown(rowSel).filter(r => r.matches('[data-href]') || r.querySelector('a[href], [data-key], [data-row-key]'));
+  let picked = '';
   const go = a => { if (!a?.href) return false; location = a.href; };
-  const mark = r => { document.querySelectorAll('main .sel').forEach(x => x.classList.remove('sel')); r.classList.add('sel'); if (r.id) history.replaceState(history.state, '', '#' + r.id); };
+  const mark = r => { document.querySelectorAll('main .sel').forEach(x => x.classList.remove('sel')); r.classList.add('sel'); picked = r.id; if (r.id) history.replaceState(history.state, '', '#' + r.id); };
   try { const r = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (r?.matches('tr, .row-list > li')) { r.classList.add('sel'); r.scrollIntoView({block: 'center'}); } } catch {}
+  const main = nb.$('main');
+  const rowKeys = () => {
+    if (picked && !nb.$('.sel', main)) document.getElementById(picked)?.classList.add('sel');
+    for (const el of main.querySelectorAll(':is(tbody > tr, .row-list > li) :is([data-key], [data-row-key])')) {
+      const on = el.closest('tr, li').classList.contains('sel');
+      if (on && !el.dataset.key) el.dataset.key = el.dataset.rowKey;
+      if (!on && el.dataset.key) { el.dataset.rowKey = el.dataset.key; delete el.dataset.key; }
+    }
+  };
+  if (main) { rowKeys(); new MutationObserver(rowKeys).observe(main, {subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'data-key']}); }
+  const turn = i => {
+    const own = nb.$('main .sel')?.closest('table')?.previousElementSibling, nav = own?.matches('.table-pages') ? own : shown('main .table-pages')[0];
+    if (!nav) return false;
+    nav.querySelectorAll('button')[i].click();
+  };
   const help = document.getElementById('nb-help');
   const own = () => {
     const dl = help.querySelector('.key-help');
@@ -45,9 +62,10 @@
       '?': () => { if (!help) return false; needs(); help.showModal(); },
       '/': () => { const q = shown('main input[type=search]')[0]; if (!q) return false; q.focus(); },
       j: () => step(1), k: () => step(-1),
-      Enter: () => { if (!r[i]) return false; location = r[i].dataset.href; },
+      Enter: () => { const href = r[i] && (r[i].dataset.href || nb.$('a[href]', r[i])?.href); if (!href) return false; location = href; },
       h: () => go(tabs[cur - 1]), l: () => go(tabs[cur + 1]),
-      p: () => go(shown('main .page-nav a[rel=prev]')[0]), n: () => go(shown('main .page-nav a[rel=next]')[0]),
+      p: () => go(shown('main .page-nav a[rel=prev]')[0]) === false ? turn(0) : undefined, n: () => go(shown('main .page-nav a[rel=next]')[0]) === false ? turn(1) : undefined,
+      s: () => { const th = 'th :is(a, button)', el = nb.$(th, nb.$('main .sel')?.closest('table') ?? document.head) || shown('main ' + th)[0]; if (!el) return false; el.focus(); },
       Escape: () => go(shown('main .breadcrumbs a').pop()),
     }[e.key] || (/^[1-9]$/.test(e.key) && (() => go(shown('main .filter-chip')[e.key - 1])));
     if (act && act() !== false) e.preventDefault();
