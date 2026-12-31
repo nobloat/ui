@@ -200,3 +200,18 @@ func TestPaletteSearch(t *testing.T) {
 		t.Errorf("%s %v", h, err)
 	}
 }
+
+func TestFactsAndRequiredChoice(t *testing.T) {
+	got, err := Slot(Nodes{Facts{{Label: "Name", Value: Plain("<Ada>"), Wide: true}, {Label: "Plan", Value: Plain("Pro")}}, Checkbox{Name: "ok", Label: "Read", Required: true}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`<div class="wide"><dt>Name</dt><dd>&lt;Ada&gt;</dd></div><div><dt>Plan</dt>`, `name="ok" required>`} {
+		if !strings.Contains(string(got), want) {
+			t.Errorf("missing %q in %s", want, got)
+		}
+	}
+	if _, err := Slot(Facts{}); err == nil {
+		t.Error("empty facts rendered")
+	}
+}

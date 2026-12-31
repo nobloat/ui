@@ -23,7 +23,7 @@ The rules are in [`SPEC.md`](SPEC.md) ("Design rules", "Working on the design sy
   ```
 
 - `Slots`: any type with `Render(io.Writer) error` is a `ui.Node`; text is `ui.Plain` or `ui.Code` (escaped), several nodes `ui.Nodes`, app-written markup `ui.HTML`.
-- `Parts`: the Go types are the catalog: page and shell (`Page`, `Brand`, `Header`, `User`, `NavItem`, `PageHead`, `Breadcrumbs`, `Palette`, `Login`, `ErrorState`), blocks (`Card`, `Dashboard`, `StatTile`, `Dialog`, `Menu`, `Settings`, `Split`, `Facets`, `Board`, `Week`, `Month`, `Sync`), components (`Button`, `Link`, `Field`, `Form`, `Select`, `Segmented`, `Checkbox`, `Choices`, `Radios`, `Hidden`, `Drop`, `Editable`, `Table`, `RowList`, `InfoGrid`, `Tabs`, `Tag`, `Chips`, `Pager`, `Message`, `Empty`, `Status`, `ObjectID`, `Avatar`, `Chart`, `Meter`, `Progress`, `RankBars`, `QR`, `Image`, `Markdown`, `Para`, `Quote`, `Arrow`, `Busy`, `ThemeSwitch`).
+- `Parts`: the Go types are the catalog: page and shell (`Page`, `Brand`, `Header`, `User`, `NavItem`, `PageHead`, `Breadcrumbs`, `Palette`, `Login`, `ErrorState`), blocks (`Card`, `Dashboard`, `StatTile`, `Dialog`, `Menu`, `Settings`, `Split`, `Facets`, `Board`, `Week`, `Month`, `Sync`), components (`Button`, `Link`, `Field`, `Form`, `Select`, `Segmented`, `Checkbox`, `Choices`, `Radios`, `Hidden`, `Drop`, `Editable`, `Table`, `RowList`, `InfoGrid`, `Facts`, `Tabs`, `Tag`, `Chips`, `Pager`, `Message`, `Empty`, `Status`, `ObjectID`, `Avatar`, `Chart`, `Meter`, `Progress`, `RankBars`, `QR`, `Image`, `Markdown`, `Para`, `Quote`, `Arrow`, `Busy`, `ThemeSwitch`).
 - `Screens`: the app's test renders every screen with `ui.WriteScreens(dir, app, screens)` (`WriteScreens`).
 
 ## Behaviour from fields

@@ -1471,6 +1471,7 @@ type Checkbox struct {
 	Label    string
 	Checked  bool
 	Disabled bool
+	Required bool
 }
 
 func (b Checkbox) Render(w io.Writer) error {
@@ -1480,7 +1481,8 @@ func (b Checkbox) Render(w io.Writer) error {
 	return Exec(w, "components/choice", struct {
 		Type, Name, Value, Label string
 		Checked, Disabled        bool
-	}{"checkbox", b.Name, b.Value, b.Label, b.Checked, b.Disabled})
+		Required                 bool
+	}{"checkbox", b.Name, b.Value, b.Label, b.Checked, b.Disabled, b.Required})
 }
 
 type Choices []Checkbox
@@ -1851,28 +1853,37 @@ type InfoGrid []Fact
 type Fact struct {
 	Label string
 	Value Node
+	Wide  bool // Facts only: takes the whole row
 }
 
-func (g InfoGrid) Render(w io.Writer) error {
+func (g InfoGrid) Render(w io.Writer) error { return renderFacts(w, "info-grid", g) }
+
+// Facts is an InfoGrid with the labels above the values, in as many columns as fit.
+type Facts []Fact
+
+func (g Facts) Render(w io.Writer) error { return renderFacts(w, "facts", g) }
+
+func renderFacts(w io.Writer, name string, g []Fact) error {
 	if len(g) == 0 {
-		return fmt.Errorf("info grid: no facts")
+		return fmt.Errorf("%s: no facts", name)
 	}
 	type fact struct {
 		Label string
 		Value template.HTML
+		Wide  bool
 	}
 	fs := make([]fact, len(g))
 	for i, f := range g {
 		if f.Label == "" || f.Value == nil {
-			return fmt.Errorf("info grid: fact %d needs a label and a value", i+1)
+			return fmt.Errorf("%s: fact %d needs a label and a value", name, i+1)
 		}
 		h, err := Slot(f.Value)
 		if err != nil {
 			return err
 		}
-		fs[i] = fact{f.Label, h}
+		fs[i] = fact{f.Label, h, f.Wide}
 	}
-	return Exec(w, "components/info-grid", fs)
+	return Exec(w, "components/"+name, fs)
 }
 
 type Link struct {

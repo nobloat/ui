@@ -1,0 +1,2 @@
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--size-control) * 4)), 1fr)); gap: var(--space-8) var(--space-16); margin: 0; font: var(--body); }
+.facts > .wide { grid-column: 1 / -1; } .facts dt { color: var(--muted); font: var(--small); } .facts dd { margin: 0; overflow-wrap: anywhere; }
