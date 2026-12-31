@@ -1,0 +1,12 @@
+.chart { margin: 0; padding: var(--space-16); border: var(--border); border-radius: var(--radius-panel); background: var(--surface); }
+.chart svg { max-inline-size: 100%; block-size: auto; display: block; overflow: visible; }
+.chart .base { stroke: var(--line); }
+.chart text { fill: var(--muted); font: var(--small); }
+.chart text.val { fill: var(--text); }
+.chart .col path { fill: color-mix(in oklab, var(--text) var(--mix-edge), var(--surface)); }
+.chart :is(.col.cur, .col:hover, .col:focus-visible) path { fill: var(--accent); }
+.chart .col:focus-visible { outline: none; }
+.chart .hit { fill: transparent; }
+.chart details { margin-block-start: var(--space-8); font: var(--small); color: var(--muted); }
+.chart summary { min-block-size: var(--size-control-small); align-content: center; cursor: pointer; }
+.chart td.num { text-align: end; font-variant-numeric: tabular-nums; }

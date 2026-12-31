@@ -1,0 +1,25 @@
+:root[data-theme="brutal"] {
+  --background: light-dark(#f7f5f0, #000); --surface: light-dark(#fff, #121212); --text: light-dark(#0a0a0a, #f2efe6);
+  --brand: #b00020;
+
+  --emphasis: 700; --regular: 400;
+  --font: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --title: var(--emphasis) 2.75rem/1.05 var(--font); --heading: var(--emphasis) 1.875rem/1.1 var(--font); --subheading: var(--emphasis) 1.25rem/1.2 var(--font);
+  --body: var(--regular) 1rem/1.45 var(--font); --small: var(--regular) .8125rem/1.4 var(--font); --prose: var(--regular) 1.125rem/1.6 var(--font);
+  --measure: 66ch;
+
+  --space-4: .1875rem; --space-8: .375rem; --space-16: .75rem; --space-32: 1.5rem;
+
+  --radius-control: 0; --radius-panel: 0; --radius-round: 0;
+  --stroke-thin: 2px; --stroke-thick: 3px;
+  --border: var(--stroke-thin) solid var(--text); --border-field: var(--stroke-thin) solid var(--text);
+  --underline-offset: .15em;
+
+  --size-control: 2.25rem; --size-control-small: 1.5rem;
+
+  --shadow-raised: 2px 2px 0 var(--text);
+  --shadow-floating: 5px 5px 0 var(--text);
+  --shadow-modal: 8px 8px 0 var(--text);
+
+  --duration-fast: 0ms; --duration-slow: 0ms; --ease: linear;
+}

@@ -1,0 +1,22 @@
+.app-page { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; min-block-size: 100dvh; background: var(--background); }
+.app-page > :is(main, .app-main) { container-type: inline-size; inline-size: 100%; padding: 0 var(--space-32) var(--space-32); box-sizing: border-box; }
+.app-page:not(:has(> .app-header)) > :is(main, .app-main) { max-inline-size: calc(var(--size-control) * 30); margin-inline: auto; padding-inline: var(--space-16); }
+@media (width < 40rem) { .app-page > :is(main, .app-main) { padding-inline: var(--space-16); } }
+
+.skip-link { position: absolute; inset-inline-start: var(--space-8); inset-block-start: var(--space-8); z-index: var(--layer-modal); padding: var(--space-8) var(--space-16);
+  border: var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--text); translate: 0 -200%; }
+.skip-link:focus { translate: 0; }
+.app-page > :is(main, .app-main) > :not(.page-head, h1) + * { margin-block-start: var(--space-16); }
+.app-page.narrow > :is(main, .app-main) { max-inline-size: calc(var(--size-control) * 12); }
+@media (width >= 40rem) {
+  .app-page > .app-header { padding-inline: max(var(--space-32), calc((100% - var(--size-control) * 40) / 2 + var(--space-32))); }
+  .app-page:has(> .app-header) > :is(main, .app-main) { max-inline-size: calc(var(--size-control) * 40); margin-inline: auto; padding-block-start: var(--space-32); }
+  .app-page > :is(main, .app-main) > :is(.settings, .form, .info-grid, .card:has(> .form)) { max-inline-size: var(--measure); }
+}
+@media (width < 40rem) { .app-page:has(> .app-header .app-nav) { padding-block-end: calc(var(--size-control) * 2 + env(safe-area-inset-bottom)); } }
+@media (width >= 48rem) {
+  .app-page:has(> main > .week-grid) { block-size: 100dvh; }
+  .app-page > main:has(> .week-grid) { display: flex; flex-direction: column; min-block-size: 0; }
+  .app-page > main > .week-grid { display: flex; flex: 1; flex-direction: column; min-block-size: calc(var(--hour) * 8); }
+  .app-page > main > .week-grid > .week { flex: 1; min-block-size: 0; max-block-size: none; grid-template-rows: max-content; }
+}

@@ -1,0 +1,13 @@
+:root[data-theme="terminal"] {
+  --background: light-dark(#fbfbfb, #1c1c1c); --surface: light-dark(#fff, #262626); --text: light-dark(#0f172a, #7ef542);
+  --brand: #1a8030;
+
+  --font: var(--mono);
+  --prose: var(--regular) .9375rem/1.6 var(--mono);
+
+  --radius-control: 0; --radius-panel: 0;
+
+  --shadow-raised: 0 0 2px #35d452, 0 0 4px #35d452;
+  --shadow-floating: 0 0 5px #35d452, 0 0 15px #35d452;
+  --shadow-modal: 0 0 8px #35d452, 0 0 20px #35d452, 0 0 30px #35d452;
+}

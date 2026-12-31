@@ -1,0 +1,5 @@
+.menu > .who { display: grid; padding: var(--space-8); font: var(--body); } .menu > .who > span { font: var(--small); color: var(--muted); }
+.menu > .pref { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); padding: var(--space-4) var(--space-8); }
+.menu > a.who { color: inherit; text-decoration: none; border-radius: var(--radius-control); } .menu > a.who:is(:hover, :focus-visible) { background: color-mix(in oklab, var(--surface), var(--text) var(--mix-tint)); outline: none; } .menu > a.who:focus-visible { outline: var(--focus); }
+
+.menu > .version { padding: var(--space-4) var(--space-8); font: var(--small); color: var(--muted); text-decoration: none; }

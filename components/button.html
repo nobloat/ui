@@ -1,0 +1,4 @@
+{{define "in"}}<i class="icon-{{.Icon}}" aria-hidden="true"></i>{{if not .IconOnly}}<span>{{.Label}}</span>{{if .Key}}<kbd class="kbd">{{.Key}}</kbd>{{end}}{{end}}{{if .Badge}}<span class="badge"{{if .IconOnly}} aria-hidden="true"{{end}}>{{.Badge}}</span>{{end}}{{end -}}
+{{define "attrs"}}{{if .Key}} data-key="{{.Key}}"{{end}}{{.Attrs}}{{if .Title}} aria-label="{{.Title}}{{if .Badge}}, {{.Badge}}{{end}}" title="{{.Title}}"{{end}}{{end -}}
+{{if .Href}}<a class="{{.Class}}" href="{{.Href}}"{{template "attrs" .}}>{{template "in" .}}</a>
+{{- else}}<button type="{{.Type}}" class="{{.Class}}"{{template "attrs" .}}>{{template "in" .}}</button>{{end}}

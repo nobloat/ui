@@ -1,0 +1,10 @@
+{{define "attrs"}} name="{{.Name}}"{{if .Type}} type="{{.Type}}"{{end}}{{if .Value}} value="{{.Value}}"{{end}}{{if .List}} list="{{.List}}"{{end}}{{.Attrs}}{{template "more" .}}{{end -}}
+{{define "more"}}{{if .ID}} id="{{.ID}}"{{end}}{{if .Key}} data-key="{{.Key}}" aria-keyshortcuts="{{.Key}}"{{end}}{{if .Required}} required{{end}}{{if .Autofocus}} autofocus{{end}}{{if .Disabled}} disabled{{end}}{{if .Err}} aria-invalid="true"{{end}}{{if .Line}} aria-describedby="{{.Line}}"{{end}}{{end -}}
+{{define "list"}}{{if .List}}<datalist id="{{.List}}">{{range .Suggest}}<option value="{{.}}">{{end}}</datalist>{{end}}{{end -}}
+{{if .Inline}}<input class="input" aria-label="{{.Label}}"{{template "attrs" .}}>{{else}}{{if .Link}}<div class="field-with-link">{{end}}<label class="field"><span class="field-label">{{.Label}}{{if .Optional}} <span class="field-optional">optional</span>{{end}}</span>
+{{- if .Area}}<textarea class="input" name="{{.Name}}"{{.Attrs}}{{template "more" .}}>{{.Value}}</textarea>
+{{- else if .Picker}}<span class="picker"><input class="input"{{template "attrs" .}}><button type="button" class="button icon-only" aria-label="{{.PickLabel}}" title="{{.PickLabel}}"{{if .Disabled}} disabled{{end}} hidden><i class="icon-{{.PickIcon}}" aria-hidden="true"></i></button><input type="{{.Picker}}"{{if .Step}} step="{{.Step}}"{{end}} tabindex="-1" aria-hidden="true"></span>
+{{- else if .Buttons}}<span class="field-buttons" style="--buttons: {{.NButtons}}"><input class="input{{if .Class}} {{.Class}}{{end}}"{{template "attrs" .}}>{{template "list" .}}{{.Buttons}}</span>
+{{- else}}<input class="input{{if .Class}} {{.Class}}{{end}}"{{template "attrs" .}}>{{template "list" .}}{{end}}
+{{- if .Err}}<span class="field-error" id="{{.Line}}"><i class="icon-{{.Icon}}" aria-hidden="true"></i> {{.Err}}{{if .Hint}} <span>{{.Hint}}</span>{{end}}</span>
+{{- else if .Hint}}<span class="field-hint" id="{{.Line}}">{{.Hint}}</span>{{end}}</label>{{if .Link}}{{.Link}}</div>{{end}}{{end}}

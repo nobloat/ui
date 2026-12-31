@@ -1,0 +1,37 @@
+.field { display: grid; gap: var(--space-4); font: var(--body); color: var(--text); }
+.field * { font-weight: var(--regular); }
+.field > .field-label { font: var(--body); }
+.field-optional { font: var(--small); color: var(--muted); }
+
+.field-with-link { position: relative; }
+.field-with-link > a { position: absolute; inset: 0 0 auto auto; font: var(--small); color: var(--muted); } .field-with-link > a:hover { color: var(--text); }
+.field > .field-hint { font: var(--small); color: var(--muted); }
+
+.field > .field-error { margin-top: calc(var(--space-4) * -1); padding: var(--space-4) var(--space-8); border: var(--stroke-thin) solid var(--danger); border-top: 0; border-radius: 0 0 var(--radius-control) var(--radius-control); background: color-mix(in oklab, var(--danger) var(--mix-tint), var(--background)); font: var(--small); color: var(--text); }
+.field > .field-error > i { margin-right: var(--space-4); color: var(--danger); }
+.field > .field-error > span { color: var(--muted); }
+.input {
+  all: unset; box-sizing: border-box; width: 100%; height: var(--size-control); padding: 0 var(--space-8) 0 calc(var(--space-8) + var(--space-4));
+  border: var(--border-field); border-radius: var(--radius-control); background: var(--surface); color: var(--text); font: var(--body);
+  transition: border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+}
+.input::placeholder { color: var(--muted); opacity: 1; }
+textarea.input { height: auto; min-height: calc(var(--size-control) * 2.5); padding-block: var(--space-8); resize: vertical; white-space: pre-wrap; }
+.input:hover:not([readonly], :focus-visible, [aria-invalid="true"]) { border-color: var(--text); background: color-mix(in oklab, var(--surface), var(--text) var(--mix-tint)); }
+
+.input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 var(--stroke-thin) var(--accent); }
+.input[aria-invalid="true"] { border-color: var(--danger); }
+.input[aria-invalid="true"]:has(+ .field-error) { border-radius: var(--radius-control) var(--radius-control) 0 0; }
+.input[readonly] { border-style: dashed; background: transparent; }
+.field:has(.input:disabled) { opacity: var(--opacity-disabled); cursor: not-allowed; } .field:has(.input:disabled) * { cursor: inherit; }
+
+.picker { position: relative; display: block; }
+.field-buttons { --buttons: 1; position: relative; display: flex; align-items: center; }
+.field .field-buttons > .input { flex: 1; min-width: 0; padding-inline-end: calc(var(--buttons) * var(--size-control-small) + var(--space-8)); }
+.field-buttons > .button { position: relative; flex: none; inline-size: var(--size-control-small); }
+.field-buttons > .input + .button { margin-left: calc(var(--buttons) * var(--size-control-small) * -1 - var(--space-4)); }
+.picker > .input { padding-right: calc(var(--size-control-small) + var(--space-8)); font-variant-numeric: tabular-nums; }
+.picker > button { position: absolute; right: var(--space-4); top: 50%; translate: 0 -50%; }
+.picker > input[type="date"], .picker > input[type="time"] { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+.input.otp-code { block-size: calc(var(--size-control) * 1.5); font: var(--title); letter-spacing: var(--space-16); text-align: center; font-variant-numeric: tabular-nums; }

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="{{.Lang}}"{{if .Theme}} data-theme="{{.Theme}}"{{end}}{{if .Style}} style="{{.Style}}"{{end}}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{.Title}}{{if .App}} · {{.App}}{{end}}</title>
+{{if .Icons}}<link rel="icon" href="{{.Static}}favicon.svg">
+<link rel="apple-touch-icon" href="{{.Static}}app-icon.png">
+<link rel="manifest" href="{{.Static}}manifest.webmanifest">
+{{end}}<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1f2022" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="{{.Static}}ui.css">
+{{range .Styles}}<link rel="stylesheet" href="{{$.Static}}{{.}}">
+{{end}}<script src="{{.Static}}ui.js" defer blocking="render"></script>
+{{range .Scripts}}<script src="{{$.Static}}{{.}}" defer></script>
+{{end}}</head>
+<body{{if .Keys}} data-keys{{end}}>
+{{if .Header}}<a class="skip-link" href="#main">Skip to content</a>
+{{end}}{{if .Login}}{{.Login}}{{else}}<div class="app-page{{if .Narrow}} narrow{{end}}">{{.Header}}<main id="main">{{if .Head}}{{.Head}}{{else}}<h1 class="t-title">{{.Title}}</h1>{{end}}{{.Main}}</main></div>{{end}}
+{{.Palette}}{{.Help}}{{if .Notices}}<div class="toasts">{{.Notices}}</div>{{end}}</body>
+</html>

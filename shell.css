@@ -1,3 +1,0 @@
-/* nobloat shell (layer 3): places the blocks in blocks.css into a page; no parts of its own. */
-@import url("shell/page/page.css");
-@import url("shell/dashboard/dashboard.css");

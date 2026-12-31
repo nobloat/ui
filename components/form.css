@@ -1,0 +1,10 @@
+.form { display: grid; gap: var(--space-16); }
+.form > .buttons { margin-top: var(--space-8); }
+.form > .read-only { display: contents; }
+
+.form > .saved { min-block-size: 1lh; font: var(--small); color: var(--muted); }
+.form[data-autosave].is-live > .buttons:not(:has(a)) { display: none; }
+.form.row { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-8) var(--space-16); }
+.form.row > .field { flex: 1 1 calc(var(--size-control) * 5); }
+.form.row > .buttons { margin-top: 0; }
+@media (width >= 40rem) { .form.row > .field { flex-grow: 0; } }

@@ -1,0 +1,9 @@
+{{$start := .Start}}<div class="week-grid"><div class="week" id="cal" data-snap="15" data-now="{{.Now}}" data-start="{{.Start}}"{{if .Edit}} data-edit{{end}}><div class="hd corner" title="Calendar week {{.Number}}"><b>W{{.Number}}</b></div>
+{{- range .Days}}<div class="hd{{if .Today}} today{{end}}" data-date="{{.Date}}"><b>{{.Label}}</b><span>{{or .Sub "–"}}</span></div>{{end -}}
+<div class="hours" aria-hidden="true">{{range $i, $h := .Hours}}<div{{if eq $i $start}} class="start"{{end}}>{{$h}}</div>{{end}}</div>
+{{- range .Days}}<div class="day{{if .Closed}} closed{{end}}" data-date="{{.Date}}"{{if .Closed}} data-closed{{end}} role="group" aria-label="{{.Label}}">
+{{- range .Entries}}<a class="ev{{if .Cont}} cont{{end}}{{if and .Selected (not .Cont)}} sel{{end}}" href="{{.Href}}" style="{{.Style}}"{{with .ID}} data-id="{{.}}"{{end}}{{range $k, $v := .Data}} data-{{$k}}="{{$v}}"{{end}}{{if .ReadOnly}} data-ro{{end}} title="{{.Time}} · {{.Title}}"><b>{{.Title}}</b>{{with .Sub}}<small>{{.}}</small>{{end}}{{if .Grip}}<span class="grip" aria-hidden="true"></span>{{end}}</a>{{end -}}
+{{with .Now}}<div class="now" style="{{.}}"></div>{{end}}</div>{{end -}}
+</div><div class="week-agenda"><p class="wk">W{{.Number}}{{with .Range}} · {{.}}{{end}}</p>
+{{- range .Days}}<section{{if .Today}} class="today"{{end}}><h2>{{.Label}} <span>{{.Sub}}</span></h2><ul>{{range .Entries}}<li><time>{{.Time}}</time><a href="{{.Href}}"{{with .Dot}} style="{{.}}"{{end}}>{{.Title}}{{with .Sub}} <small>{{.}}</small>{{end}}</a></li>{{else}}<li class="none">{{$.None}}</li>{{end}}</ul></section>{{end -}}
+</div></div>

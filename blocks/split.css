@@ -1,0 +1,7 @@
+.split { container-type: inline-size; display: grid; gap: var(--space-16); }
+.split-main { display: grid; gap: var(--space-16); min-inline-size: 0; align-content: start; }
+.split-side { min-inline-size: 0; }
+@container (min-width: 70rem) {
+  .split { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  .split-side { position: sticky; inset-block-start: var(--space-16); }
+}

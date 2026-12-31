@@ -1,0 +1,25 @@
+:root[data-theme="soft"] {
+  --background: light-dark(#f8f5f0, #1b1820); --surface: light-dark(#fffefb, #221f28); --text: light-dark(#221d2a, #efeaf3);
+  --brand: #6a4bd8;
+
+  --emphasis: 700; --regular: 400;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --title: var(--emphasis) 2.25rem/1.15 var(--font); --heading: var(--emphasis) 1.625rem/1.2 var(--font); --subheading: var(--emphasis) 1.1875rem/1.3 var(--font);
+  --body: var(--regular) .9375rem/1.55 var(--font); --small: var(--regular) .8125rem/1.5 var(--font); --prose: var(--regular) 1.0625rem/1.65 var(--font);
+  --measure: 70ch;
+
+  --space-4: .3125rem; --space-8: .625rem; --space-16: 1.25rem; --space-32: 2.5rem;
+
+  --radius-control: .75rem; --radius-panel: 1.25rem;
+  --underline-offset: .25em;
+
+  --size-control: 2.75rem; --size-control-small: 1.75rem; --size-icon: 1.125rem;
+
+  --mix-tint: 10%;
+
+  --shadow-raised: 0 1px 3px color-mix(in oklab, var(--text) 12%, transparent);
+  --shadow-floating: 0 .5rem 1.5rem color-mix(in oklab, var(--text) 14%, transparent);
+  --shadow-modal: 0 1.5rem 3rem color-mix(in oklab, var(--text) 20%, transparent);
+
+  --duration-fast: 200ms; --duration-slow: 350ms; --ease: cubic-bezier(.3, 1.3, .6, 1);
+}

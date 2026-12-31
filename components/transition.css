@@ -1,0 +1,3 @@
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--duration-fast); animation-timing-function: var(--ease); }
+:is(body, main) > header:first-child { view-transition-name: chrome; }

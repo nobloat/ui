@@ -1,0 +1,6 @@
+.card { display: grid; align-content: start; gap: var(--space-16); padding: var(--space-16); border: var(--border); border-radius: var(--radius-panel); background: var(--surface); color: var(--text); }
+.card > * { min-inline-size: 0; }
+.card > header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); min-block-size: var(--size-control); margin-block: calc(-1 * var(--space-8)); }
+.card > header > :first-child { margin: 0; }
+.card > header > :first-child:has(> .card-icon) { display: inline-flex; align-items: center; gap: var(--space-8); } .card-icon { inline-size: var(--size-control); block-size: var(--size-control); flex: none; object-fit: contain; }
+a.card { text-decoration: none; } a.card:hover { border-color: var(--accent); } a.card:focus-visible { outline: var(--focus); } a.card > header > i { color: var(--muted); }

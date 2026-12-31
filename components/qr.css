@@ -1,0 +1,5 @@
+.qr { display: block; inline-size: calc(var(--size-control) * 5); max-inline-size: 100%; block-size: auto; fill: var(--text); }
+.qr > .qr-paper { fill: var(--surface); }
+.qr[data-scheme="light"] { color-scheme: light; }
+.qr[data-scheme="dark"] { color-scheme: dark; }
+.qr.brand > path { fill: var(--accent); }

@@ -1,0 +1,61 @@
+.login { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; min-block-size: 100dvh; background: var(--background); color: var(--text); }
+.login > main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: var(--space-8); inline-size: 100%;
+  margin-inline: auto; padding: var(--space-32) var(--space-16); box-sizing: border-box; }
+.login > main > * { min-inline-size: 0; }
+.login-brand { justify-self: center; margin: 0 0 var(--space-16); }
+.login-logo { display: inline-flex; align-items: center; gap: var(--space-16); font: var(--title); color: var(--text); }
+.login-logo > .mark { block-size: calc(var(--size-control) * 2); inline-size: auto; } .login-logo > .mark .br { stroke: var(--muted); } .login-logo > .mark .ch { stroke: var(--accent); color: var(--accent); }
+.login-logo > .mark text { fill: var(--accent); }
+.login-logo > img { block-size: calc(var(--size-control) * 2); inline-size: auto; max-inline-size: 100%; }
+
+.login-logo > img.dark { display: none; }
+:root:has(input[name="theme"][value="dark"]:checked) .login-logo:has(img.dark) { > img.dark { display: inline; } > img.light { display: none; } }
+@media (prefers-color-scheme: dark) { :root:not(:has(input[name="theme"][value="light"]:checked)) .login-logo:has(img.dark) { > img.dark { display: inline; } > img.light { display: none; } } }
+.login-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.login-prefs { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8); inline-size: 100%; box-sizing: border-box; margin-block-start: var(--space-16); }
+.login-prefs > .segmented { display: inline-flex; inline-size: auto; }
+
+.login-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); inline-size: 100%; box-sizing: border-box; }
+.login-form .form { grid-template-columns: minmax(0, 1fr); }
+.login-form .form > .buttons { display: grid; } .login-form .form > .buttons > .button { justify-content: center; }
+.login-form .form :is(.input:not(.otp-code), .button) { min-block-size: calc(var(--size-control) * 1.5); font: var(--subheading); font-weight: inherit; }
+.login-form .input { padding-inline: var(--space-16); }
+.login-back { display: inline-flex; align-items: center; gap: var(--space-4); justify-self: start; color: var(--muted); text-decoration: none; } .login-back:hover { color: var(--text); }
+.login-who { margin: 0; font: var(--subheading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.login-note { margin: 0; font: var(--small); color: var(--muted); }
+.login-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-16); } .login-head > h2 { margin: 0; }
+.login-step { font: var(--small); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.login-error { grid-column: 1 / -1; inline-size: 100%; margin-block-start: var(--space-32); }
+.login-error > .message { padding: var(--space-16) var(--space-32); }
+.login-error > .message strong { display: block; margin-block-end: var(--space-4); font: var(--subheading); }
+@media (width >= 40rem) {
+  .login > main { grid-template-columns: auto minmax(0, calc(var(--size-control) * 11)); grid-template-rows: auto auto; justify-content: center; align-items: center; column-gap: calc(var(--space-32) * 1.5); }
+  .login-brand { grid-column: 1; grid-row: 1 / 3; justify-self: end; margin: 0; }
+  .login-logo { flex-direction: column; align-items: flex-end; } .login-logo > .mark { block-size: calc(var(--size-control) * 5); }
+  .login-prefs { grid-column: 2; grid-row: 1; justify-content: flex-end; margin: 0 0 var(--space-16); padding-inline-start: calc(var(--space-32) * 1.5); }
+  .login-form { grid-column: 2; grid-row: 2; padding-inline-start: calc(var(--space-32) * 1.5); border-inline-start: var(--border); }
+  .login-error { grid-row: 3; }
+  .login-error > .message > i { align-self: start; font-size: var(--size-control-small); translate: none; }
+}
+@media (width < 40rem) {
+  .login > main { align-content: start; }
+  .login-error { order: 1; margin-block-start: var(--space-16); } .login-prefs { order: 2; }
+  .login-error > .message { padding: var(--space-16); column-gap: var(--space-8); } .login-error > .message strong { font: var(--body); font-weight: var(--emphasis); }
+  .login-who { font: var(--body); font-weight: var(--emphasis); }
+}
+
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+.login-brand { view-transition-name: login-brand; } .login-form { view-transition-name: login-form; }
+:root:not(:has(.login))::view-transition-group(*), :root:not(:has(.login))::view-transition-old(*), :root:not(:has(.login))::view-transition-new(*) { animation: none; }
+:root:has(.login)::view-transition-group(*) { animation-duration: var(--duration-slow); animation-timing-function: var(--ease); }
+:root:has(.login)::view-transition-old(login-brand) { display: none; } :root:has(.login)::view-transition-new(login-brand) { animation: none; }
+:root:has(.login-back)::view-transition-old(login-form) { animation: login-out-start var(--duration-slow) var(--ease) both; }
+:root:has(.login-back)::view-transition-new(login-form) { animation: login-in-end var(--duration-slow) var(--ease) both; }
+:root:has(.login):not(:has(.login-back))::view-transition-old(login-form) { animation: login-out-end var(--duration-slow) var(--ease) both; }
+:root:has(.login):not(:has(.login-back))::view-transition-new(login-form) { animation: login-in-start var(--duration-slow) var(--ease) both; }
+:root:has(.login-error)::view-transition-old(login-form) { display: none; } :root:has(.login-error)::view-transition-new(login-form) { animation: none; }
+@keyframes login-out-start { to { translate: calc(-1 * var(--space-32)) 0; opacity: 0; } }
+@keyframes login-in-end { from { translate: var(--space-32) 0; opacity: 0; } }
+@keyframes login-out-end { to { translate: var(--space-32) 0; opacity: 0; } }
+@keyframes login-in-start { from { translate: calc(-1 * var(--space-32)) 0; opacity: 0; } }

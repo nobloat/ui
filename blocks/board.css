@@ -1,0 +1,24 @@
+.columns { container-type: inline-size; font: var(--body); color: var(--text); }
+.col-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(calc(var(--size-control) * 4), 1fr); gap: var(--space-16); align-items: start; overflow-x: auto; padding: var(--space-8); margin: calc(-1 * var(--space-8)); scroll-padding-inline: var(--space-8); }
+.column { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); padding-top: var(--space-8); border-top: var(--stroke-thick) solid var(--c, var(--disabled)); min-inline-size: 0; }
+.column > header { display: flex; align-items: center; gap: var(--space-8); min-block-size: var(--size-control-small); }
+.column h2 { display: flex; align-items: center; gap: var(--space-8); flex: 1; min-inline-size: 0; margin: 0; font: var(--body); font-weight: var(--emphasis); letter-spacing: 0; text-transform: none; color: inherit; }
+.column .count { font-weight: var(--regular); color: var(--muted); font-variant-numeric: tabular-nums; }
+.column > header > .button { block-size: var(--size-control-small); border: 0; background: none; box-shadow: none; }
+.column > div { display: grid; gap: var(--space-8); }
+.column .empty { margin: 0; padding: var(--space-8); font: var(--small); color: var(--muted); text-align: center; }
+@container (max-width: 40rem) {
+  .col-track { grid-auto-columns: calc(100% - var(--space-32)); scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .column { scroll-snap-align: start; }
+}
+@media (pointer: fine) { .col-track { scrollbar-width: thin; } }
+.column h2 > .name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.column .count { flex: none; margin-left: auto; min-inline-size: 2ch; text-align: right; white-space: nowrap; }
+.col-track[data-edit] [data-id]:not([data-ro]) { cursor: grab; user-select: none; }
+.col-track [data-id].sel { outline: var(--focus); outline-offset: var(--stroke-thin); }
+.col-track [data-id].drag { opacity: var(--opacity-disabled); outline: var(--drop); }
+.col-track.dragging .column > div { min-block-size: calc(var(--size-control) * 2); outline: var(--drop); outline-offset: var(--space-4); border-radius: var(--radius-control); }
+.col-track.dragging .column.over > div { outline: var(--drop-over); background: var(--selected); }
+.dropline { block-size: var(--stroke-thick); border-radius: var(--stroke-thick); background: var(--accent); }
+.lift { position: fixed; z-index: var(--layer-floating); pointer-events: none; box-shadow: var(--shadow-floating); }

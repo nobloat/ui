@@ -1,0 +1,14 @@
+.nav-item { position: relative; display: flex; align-items: center; gap: var(--space-8); min-block-size: var(--size-control); padding: 0 var(--space-8); box-sizing: border-box; border: 0;
+  background: none; color: var(--muted); font: var(--body); text-decoration: none; text-align: start; cursor: pointer; white-space: nowrap; transition: color var(--duration-fast) var(--ease); }
+.nav-item > i { font-size: 1em; } .nav-item > .badge { margin-inline-start: var(--space-4); }
+.nav-item .key { text-decoration: underline; text-decoration-thickness: var(--stroke-thin); text-underline-offset: var(--underline-offset); }
+.nav-item > .nav-line { position: absolute; inset: auto 0 0; block-size: var(--stroke-thick); background: transparent; transition: background-color var(--duration-fast) var(--ease); }
+.nav-item:is(:hover, :focus-visible) { color: var(--text); } .nav-item:hover > .nav-line { background: var(--line); } .nav-item:focus-visible { outline: var(--focus); }
+.nav-item[aria-current] { color: var(--text); font-weight: var(--emphasis); } .nav-item[aria-current] > i { color: var(--accent); }
+.nav-item[aria-current] > .nav-line { background: var(--accent); view-transition-name: nav-line; }
+::view-transition-group(nav-line) { animation-duration: var(--duration-slow); animation-timing-function: var(--ease); }
+.nav-item.small { justify-content: center; inline-size: var(--size-control); padding: 0; } .nav-item.small > .nav-line { display: none; }
+.nav-item.small > span:not(.badge), .nav-item.small > .kbd { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.nav-item.small > .badge { position: absolute; inset: var(--space-4) var(--space-4) auto auto; margin: 0; min-inline-size: 0; inline-size: var(--space-8); block-size: var(--space-8); padding: 0; font-size: 0; }
+.nav-item.small:is(:hover, :focus-visible)::after { content: attr(data-label); position: absolute; inset-inline-start: 100%; margin-inline-start: var(--space-8); padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-control); background: var(--text); color: var(--background); font: var(--small); white-space: nowrap; z-index: var(--layer-raised); pointer-events: none; }

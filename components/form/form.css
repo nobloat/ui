@@ -1,3 +1,0 @@
-/* form: the fields stacked, then the row of its actions */
-.form { display: grid; gap: var(--space-16); }
-.form > .buttons { margin-top: var(--space-8); }

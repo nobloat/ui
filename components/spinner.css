@@ -1,0 +1,10 @@
+@property --r { syntax: "<length>"; inherits: false; initial-value: 0; }
+.busy-dots, .button[aria-busy="true"] > i { --t: calc(var(--duration-spin) * 2); --c0: calc(100% / 6); --c1: 50%; --c2: calc(100% * 5 / 6);
+  display: inline-block; position: relative; flex: none; inline-size: 1em; block-size: 1em; mask: none; border: 0; border-radius: 0; color: inherit; animation: busy-twinkle var(--t) var(--ease) infinite;
+  background: radial-gradient(circle at var(--c0) var(--c0), currentColor var(--r), transparent var(--r)), radial-gradient(circle at var(--c2) var(--c1), currentColor var(--r), transparent var(--r)), radial-gradient(circle at var(--c1) var(--c2), currentColor var(--r), transparent var(--r)); }
+:is(.busy-dots, .button[aria-busy="true"] > i)::before, :is(.busy-dots, .button[aria-busy="true"] > i)::after { content: ""; position: absolute; inset: 0; }
+:is(.busy-dots, .button[aria-busy="true"] > i)::before { animation: busy-twinkle calc(var(--t) * 6 / 5) var(--ease) calc(var(--t) / -3) infinite;
+  background: radial-gradient(circle at var(--c0) var(--c1), currentColor var(--r), transparent var(--r)), radial-gradient(circle at var(--c1) var(--c0), currentColor var(--r), transparent var(--r)), radial-gradient(circle at var(--c2) var(--c2), currentColor var(--r), transparent var(--r)); }
+:is(.busy-dots, .button[aria-busy="true"] > i)::after { animation: busy-twinkle calc(var(--t) * 17 / 20) var(--ease) calc(var(--t) / -5) infinite;
+  background: radial-gradient(circle at var(--c0) var(--c2), currentColor var(--r), transparent var(--r)), radial-gradient(circle at var(--c1) var(--c1), currentColor var(--r), transparent var(--r)), radial-gradient(circle at var(--c2) var(--c0), currentColor var(--r), transparent var(--r)); }
+@keyframes busy-twinkle { 0%, 100% { --r: calc(1em / 20); opacity: var(--opacity-disabled); } 40% { --r: calc(1em / 10); opacity: 1; } }

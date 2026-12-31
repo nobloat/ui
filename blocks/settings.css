@@ -1,0 +1,28 @@
+.settings { container-type: inline-size; display: grid; max-inline-size: calc(var(--size-control) * 20); }
+.settings > section { display: grid; grid-template-columns: calc(var(--size-control) * 6) minmax(0, 1fr); gap: var(--space-8) var(--space-32); padding-block: var(--space-32); border-top: var(--border); }
+.settings > section:first-child { border-top: 0; padding-top: 0; }
+.settings > section > header > h2 { margin: 0; font: var(--subheading); letter-spacing: 0; text-transform: none; color: inherit; }
+.settings > section > header > p { margin: var(--space-4) 0 0; font: var(--small); color: var(--muted); }
+.settings > section > header > .buttons { margin-top: var(--space-16); }
+.setting-rows { display: grid; margin: 0; }
+.setting-rows > div { display: grid; grid-template-columns: calc(var(--size-control) * 4) minmax(0, 1fr); gap: var(--space-4) var(--space-16); align-items: start; padding-block: var(--space-4); }
+.setting-rows dt { display: flex; align-items: center; min-block-size: var(--size-control); color: var(--muted); font: var(--body); }
+.setting-rows dd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); min-block-size: var(--size-control); margin: 0; font: var(--body); }
+.setting-rows dd > code { min-inline-size: 0; overflow-wrap: anywhere; }
+.setting-rows dd > .field-hint { flex-basis: 100%; font: var(--small); color: var(--muted); }
+.setting-rows dd > .editable { inline-size: calc(var(--size-control) * 6); max-inline-size: 100%; }
+.setting-rows dd > .segmented { inline-size: auto; flex: none; }
+.save-state { display: inline-flex; align-items: center; inline-size: 1em; color: var(--muted); } .save-state.is-saved { color: var(--ok); }
+.save-state > .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@container (max-width: 46rem) {
+  .settings > section { grid-template-columns: minmax(0, 1fr); padding-block: var(--space-16); }
+  .settings > section > header > .buttons > .button { flex: 1 1 100%; }
+  .setting-rows > div { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: var(--space-8); }
+  .setting-rows :is(dt, dd) { min-block-size: 0; } .setting-rows dt { font: var(--small); }
+}
+@container (max-width: 40rem) {
+  .setting-rows > div { position: relative; }
+  .setting-rows > div > dd > .save-state { position: absolute; inset-block-start: var(--space-8); inset-inline-end: 0; }
+  .setting-rows dd > :is(.segmented, .editable) { flex: 1 1 0; inline-size: auto; min-inline-size: 0; }
+}
+.setting-rows dd > .row-list { flex: 1 1 100%; }

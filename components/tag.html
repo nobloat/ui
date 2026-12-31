@@ -1,0 +1,1 @@
+{{if .Href}}<a class="tag-chip" href="{{.Href}}"{{if .Style}} style="{{.Style}}"{{end}}{{if .On}} aria-current="true"{{end}}><i class="icon-{{.Icon}}" aria-hidden="true"></i>{{.Label}}</a>{{else}}<span class="tag-chip"{{if .Style}} style="{{.Style}}"{{end}}><i class="icon-{{.Icon}}" aria-hidden="true"></i>{{.Label}}</span>{{end}}

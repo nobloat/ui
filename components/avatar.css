@@ -1,0 +1,5 @@
+.avatar { position: relative; display: inline-grid; place-items: center; inline-size: var(--size-control); block-size: var(--size-control); flex: none; box-sizing: border-box; overflow: hidden;
+  border: 0; border-radius: var(--radius-round); background: color-mix(in oklab, var(--accent) var(--mix-tint), var(--surface)); color: var(--accent); font: var(--small); font-weight: var(--emphasis); line-height: 1; }
+.avatar:has(> img) { color: transparent; }
+.avatar > img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.avatar.small { inline-size: var(--size-control-small); block-size: var(--size-control-small); font: var(--small); font-weight: var(--emphasis); }

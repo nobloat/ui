@@ -1,0 +1,9 @@
+.error-state { display: grid; align-content: start; justify-items: center; gap: var(--space-32); padding: 0; text-align: center; }
+.error-state > svg { inline-size: min(100%, calc(var(--size-control) * 4)); block-size: auto; }
+.error-state .on { fill: var(--accent); } .error-state .off { fill: var(--line); }
+.error-state > p { max-inline-size: 44ch; margin: 0; color: var(--muted); }
+.error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-16); }
+.error-ref { font: var(--small); color: var(--muted); white-space: normal; } .error-ref code { font: inherit; font-family: var(--mono); color: var(--text); overflow-wrap: anywhere; }
+main:has(.error-state) { display: grid; align-content: start; gap: var(--space-32); } main:has(.error-state) > .page-head { justify-content: center; text-align: center; } main:has(.error-state) > .page-head > div { justify-items: center; }
+@media (max-width: 40rem) { .error-actions { display: grid; inline-size: 100%; } .error-actions > .button { inline-size: 100%; justify-content: center; } }
+@media (min-width: 40rem) { main:has(.error-state) { min-block-size: 80dvh; align-content: center; } }
