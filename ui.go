@@ -453,6 +453,7 @@ func (e ErrorState) Render(w io.Writer) error {
 }
 
 type Facets struct {
+	Plain                bool // only labels and choices: no frame, title or counts
 	Title, Summary       string
 	ClearLabel, ClearAll string
 	ClearAllHref         string
@@ -470,9 +471,23 @@ type FacetValue struct {
 	Label, Href string
 	Count       int
 	On, Add     bool
+	Default     bool // picked while nothing else is, so it has no x
 }
 
 func (f Facets) Render(w io.Writer) error {
+	if f.Plain {
+		for _, r := range f.Rows {
+			for _, c := range r.Values {
+				if r.Label == "" || c.Label == "" || c.Href == "" {
+					return fmt.Errorf("facets %q: a row needs a label, its values a label and a link", r.Label)
+				}
+			}
+		}
+		if f.ClearAllHref != "" && f.ClearAll == "" {
+			return fmt.Errorf("facets: need the Clear all text")
+		}
+		return Exec(w, "blocks/filters", f)
+	}
 	if f.Title == "" || f.ClearLabel == "" || f.ClearAll == "" {
 		return fmt.Errorf("facets: need a title and the Clear and Clear all texts")
 	}
@@ -522,7 +537,7 @@ type Header struct {
 	Brand     Brand
 	Home      string
 	Commands  bool
-	Theme     bool
+	Theme     bool // a button for the theme, also beside the user menu
 	User      *User
 	Nav       []NavItem
 	Sync      Node
@@ -537,7 +552,7 @@ func (h Header) Render(w io.Writer) error {
 		Drawn                                                                                               template.HTML
 		Commands                                                                                            bool
 		User                                                                                                bool
-		Theme, Langs                                                                                        template.HTML
+		Theme, Next, Langs                                                                                  template.HTML
 		Sync                                                                                                template.HTML
 		Version, Changelog                                                                                  string
 		Nav                                                                                                 []template.HTML
@@ -578,6 +593,12 @@ func (h Header) Render(w io.Writer) error {
 	if h.Theme && h.User == nil {
 		var err error
 		if v.Theme, err = Slot(ThemeSwitch{Cycle: true}); err != nil {
+			return err
+		}
+	}
+	if h.Theme && h.User != nil {
+		var err error
+		if v.Next, err = Slot(Button{Label: "Theme", Icon: IconContrast, Look: LookIconOnly, Key: "T"}.With("data-theme-next", "")); err != nil {
 			return err
 		}
 	}
@@ -809,6 +830,16 @@ func (p PageHead) Render(w io.Writer) error {
 
 type Palette struct {
 	Groups []PaletteGroup
+	Search string // answers ?q= with PaletteHits
+	Page   string // shows every result for ?q=
+}
+
+type PaletteHits []PaletteHit
+
+type PaletteHit struct {
+	Href  string `json:"href"`
+	Label string `json:"label"`
+	Icon  Icon   `json:"icon"`
 }
 
 type PaletteGroup struct {
@@ -829,7 +860,10 @@ func (p Palette) Render(w io.Writer) error {
 		}
 		gs[i] = group{g.Label, items}
 	}
-	return Exec(w, "blocks/palette", gs)
+	return Exec(w, "blocks/palette", struct {
+		Palette
+		Groups []group
+	}{p, gs})
 }
 
 type Settings struct {
@@ -1699,6 +1733,28 @@ func (f Field) Render(w io.Writer) error {
 
 const DateLayout = "02.01.2006"
 
+// LocalTime shows a moment in the time zone of the browser, and in UTC without JavaScript.
+type LocalTime struct {
+	At       time.Time
+	Relative bool // "5m ago" for a week, then the date
+	Seconds  bool
+	Empty    string
+}
+
+func (t LocalTime) Render(w io.Writer) error {
+	at, layout := t.At.UTC(), DateLayout+" 15:04 UTC"
+	if at.IsZero() || at.Year() < 1 || at.Year() > 9999 {
+		return Plain(cmp.Or(t.Empty, "—")).Render(w)
+	}
+	if t.Seconds {
+		layout = DateLayout + " 15:04:05 UTC"
+	}
+	return Exec(w, "components/local-time", struct {
+		LocalTime
+		Exact, Text string
+	}{t, at.Format(time.RFC3339Nano), at.Format(layout)})
+}
+
 func ParseDate(s string) (time.Time, error) {
 	return time.Parse(DateLayout, strings.TrimSpace(s))
 }
@@ -2271,7 +2327,8 @@ type Column struct {
 	Label  string
 	Number bool
 	Href   string
-	Sort   string
+	Sort   string // the order the server sorted by, needs Href
+	Sorts  bool   // the browser sorts by this column
 }
 
 type Row struct {
@@ -2291,6 +2348,9 @@ func (t Table) Render(w io.Writer) error {
 		}
 		if c.Sort != "" && (c.Sort != "ascending" && c.Sort != "descending" || c.Href == "") {
 			return fmt.Errorf("table column %q: Sort is ascending or descending and needs an Href", c.Label)
+		}
+		if c.Sorts && c.Href != "" {
+			return fmt.Errorf("table column %q: Sorts and Href exclude each other", c.Label)
 		}
 	}
 	type cell struct {
@@ -2355,6 +2415,7 @@ func (t Table) Render(w io.Writer) error {
 
 type Tabs struct {
 	Label string
+	Key   string // goes to the other tab, for two tabs
 	Items []Tab
 }
 
@@ -2368,6 +2429,9 @@ type Tab struct {
 func (t Tabs) Render(w io.Writer) error {
 	if t.Label == "" || len(t.Items) == 0 {
 		return fmt.Errorf("tabs: need a label and at least one tab")
+	}
+	if err := CheckKey(t.Key); err != nil || t.Key != "" && len(t.Items) != 2 {
+		return fmt.Errorf("tabs %q: a key needs exactly two tabs and must not need AltGr", t.Label)
 	}
 	for _, i := range t.Items {
 		if i.Icon == "" || i.Label == "" || i.Href == "" {
@@ -2633,6 +2697,9 @@ func (p Page) help() (template.HTML, error) {
 			HelpRow{Keys: "1 … 9", Label: "Filter", Needs: "main .filter-chip"})
 		if p.Palette != nil {
 			rows = append(rows, HelpRow{Keys: "Ctrl K", Label: "Commands"})
+		}
+		if h.Theme && h.User != nil {
+			rows = append(rows, HelpRow{Keys: "T", Label: "Change the theme"})
 		}
 		if h.User != nil {
 			rows = append(rows, HelpRow{Keys: "Ctrl ,", Label: "Settings"})

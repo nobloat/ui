@@ -32,3 +32,42 @@
     draw();
   });
 }
+{
+  const words = new Intl.Collator(undefined, {numeric: true, sensitivity: 'base'}), kept = new WeakMap();
+  const heads = t => [...t.tHead?.rows[0]?.cells ?? []];
+  const value = cell => {
+    const text = cell?.textContent.trim() ?? '', at = cell?.querySelector('time[datetime]')?.dateTime.match(/^(.+T\d\d:\d\d:\d\d)(?:\.(\d{1,9}))?(Z|[+-]\d\d:\d\d)$/);
+    if (at) return {time: BigInt(Date.parse(at[1] + at[3])) * 1000000n + BigInt((at[2] ?? '').padEnd(9, '0'))};
+    if (/^[—–-]?$/.test(text)) return {};
+    const n = text.match(/^([+-]?\d+(\.\d+)?)(?: \/ .*|( [^\d\s]+))?$/);
+    return {text, num: n && (n[2] ? Number(n[1]) : BigInt(n[1])), unit: n?.[3]};
+  };
+  nb.each('table:has(th > .sort)', table => {
+    const home = table.parentElement, names = heads(table).map(th => th.textContent).join('|'), states = kept.get(home) ?? new Map();
+    kept.set(home, states);
+    const sort = () => {
+      const {column, way} = states.get(names) ?? {};
+      if (!way) return;
+      heads(table).forEach((th, i) => {
+        const to = i !== column ? null : way > 0 ? 'ascending' : 'descending';
+        if (th.getAttribute('aria-sort') !== to) to ? th.setAttribute('aria-sort', to) : th.removeAttribute('aria-sort');
+      });
+      const body = table.tBodies[0], rows = [...body?.rows ?? []].map(row => ({row, ...value(row.cells[column])}));
+      const full = rows.filter(r => r.time != null || r.text), by = full.some(r => r.time != null) ? 'time' : full.every(r => r.num != null && r.unit === full[0].unit) ? 'num' : 'text';
+      const compare = (a, b) => a[by] == null || b[by] == null ? (a[by] == null) - (b[by] == null) : way * (by === 'text' ? words.compare(a.text, b.text) : a[by] < b[by] ? -1 : +(a[by] > b[by]));
+      const sorted = rows.toSorted(compare);
+      if (sorted.some((r, i) => r !== rows[i])) body.append(...sorted.map(r => r.row));
+    };
+    const watch = () => new MutationObserver(sort).observe(table, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['datetime', 'aria-sort']});
+    if (states.has(names)) { sort(); watch(); }
+    table.addEventListener('click', e => {
+      const th = e.target.closest('th > .sort')?.parentElement;
+      if (!th) return;
+      const old = states.get(names), fresh = !old;
+      states.set(names, {column: th.cellIndex, way: old?.column === th.cellIndex ? -old.way : 1});
+      sort();
+      if (fresh) watch();
+      table.dispatchEvent(new Event('table:first'));
+    });
+  });
+}

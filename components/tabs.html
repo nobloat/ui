@@ -1,1 +1,1 @@
-<nav class="tab-bar" aria-label="{{.Label}}">{{range .Items}}<a href="{{.Href}}"{{if .On}} aria-current="page"{{end}}><i class="icon-{{.Icon}}" aria-hidden="true"></i> {{.Label}}</a>{{end}}</nav>
+<nav class="tab-bar" aria-label="{{.Label}}">{{range .Items}}<a href="{{.Href}}"{{if .On}} aria-current="page"{{else if $.Key}} data-key="{{$.Key}}" aria-keyshortcuts="{{$.Key}}"{{end}}><i class="icon-{{.Icon}}" aria-hidden="true"></i> {{.Label}}{{if and $.Key (not .On)}} <kbd class="kbd">{{$.Key}}</kbd>{{end}}</a>{{end}}</nav>

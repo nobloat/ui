@@ -1,0 +1,7 @@
+.filters { display: grid; gap: var(--space-8); }
+.filters > div { display: grid; align-items: baseline; justify-items: start; gap: var(--space-4) var(--space-8); }
+.filters > div > b { font: var(--small); font-weight: var(--emphasis); }
+@container (width >= 40rem) {
+  .filters > div { grid-template-columns: calc(var(--size-control) * 4) minmax(0, 1fr); }
+  .filters > div > a { grid-column: 2; }
+}

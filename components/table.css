@@ -24,6 +24,18 @@
   .data-table:not(.keep):has(> tbody > tr > td[data-label]) tbody tr:hover { background: var(--surface); }
 }
 .data-table td:has(> .button) { white-space: nowrap; }
+.data-table .sort { appearance: none; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+.data-table .sort:focus-visible { outline: var(--focus); outline-offset: var(--stroke-thick); }
+.data-table .sort:hover, .data-table th[aria-sort] > :is(a, .sort) { color: var(--text); }
+.data-table th > :is(a, .sort)::after { content: "↕" / ""; margin-inline-start: var(--space-4); }
+.data-table th[aria-sort="ascending"] > :is(a, .sort)::after { content: "↑" / ""; }
+.data-table th[aria-sort="descending"] > :is(a, .sort)::after { content: "↓" / ""; }
+@container (max-width: 48rem) {
+  .data-table:not(.keep):has(> tbody > tr > td[data-label]) > thead:has(th > :is(a, .sort)) { display: block; }
+  .data-table:not(.keep):has(> tbody > tr > td[data-label]) > thead:has(th > :is(a, .sort)) > tr { display: flex; flex-wrap: wrap; }
+  .data-table:not(.keep):has(> tbody > tr > td[data-label]) > thead > tr > th { border: 0; }
+  .data-table:not(.keep):has(> tbody > tr > td[data-label]) > thead > tr > th:not(:has(> :is(a, .sort))) { display: none; }
+}
 .table-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-8); padding-block: var(--space-4); font: var(--body); }
 .table-pages > output { margin-inline-end: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
 .table-pages > label { display: inline-flex; align-items: center; gap: var(--space-8); white-space: nowrap; }

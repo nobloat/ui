@@ -22,10 +22,38 @@ for (const dlg of document.querySelectorAll('.command-palette')) {
   rows.forEach((r, i) => { r.id ||= `${dlg.id}-row-${i}`; r.setAttribute('role', 'option'); r.tabIndex = -1; r.dataset.order = i;
     const l = r.querySelector('span'); l.dataset.text = l.textContent; });
   const shown = () => [...list.querySelectorAll(':scope > [role=option]:not([hidden])')];
-  const select = r => { rows.forEach(x => x.removeAttribute('aria-selected')); r?.setAttribute('aria-selected', 'true');
+  const select = r => { list.querySelectorAll('[aria-selected]').forEach(x => x.removeAttribute('aria-selected')); r?.setAttribute('aria-selected', 'true');
     r ? input.setAttribute('aria-activedescendant', r.id) : input.removeAttribute('aria-activedescendant');
     r?.scrollIntoView({block: 'nearest', container: 'nearest'}); };
+  let timer, asked, found = [];
+  const add = (href, label, icon) => {
+    const url = new URL(href, location);
+    if (url.origin !== location.origin) return;
+    const a = nb.html(`<a href="${nb.esc(url.pathname + url.search)}" role="option" tabindex="-1" id="${dlg.id}-hit-${found.length}"><i class="icon-${nb.esc(icon)}" aria-hidden="true"></i><span>${nb.esc(label)}</span></a>`);
+    found.push(a);
+    return a;
+  };
+  const search = q => {
+    clearTimeout(timer); asked?.abort();
+    found.forEach(a => a.remove()); found = [];
+    if (!q) return;
+    const of = url => url + '?' + new URLSearchParams({q}), all = dlg.dataset.page && add(of(dlg.dataset.page), `Search for “${q}”`, 'search');
+    if (all) empty.before(all);
+    if (dlg.dataset.search && q.length > 1) timer = setTimeout(async () => {
+      const {signal} = asked = new AbortController();
+      try {
+        const r = await fetch(of(dlg.dataset.search), {signal, credentials: 'same-origin'});
+        const hits = r.ok ? await r.json() : [];
+        if (signal.aborted) return;
+        const on = nb.$('[aria-selected]', list), links = hits.map(h => add(h.href, h.label, h.icon)).filter(Boolean);
+        (all || empty).before(...links);
+        if (links.length && (!on || on === all)) select(links[0]);
+        empty.hidden = shown().length > 0;
+      } catch (e) { if (e.name !== 'AbortError') console.debug('palette search', e); }
+    }, 180);
+  };
   const filter = () => {
+    search(input.value.trim());
     const q = input.value.trim().toLowerCase().replace(/\s+/g, ' ');
     for (const g of groups) {
       const ranked = g.rows.map(r => {

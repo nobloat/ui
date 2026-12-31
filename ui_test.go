@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestLayers_tokens(t *testing.T) {
@@ -141,6 +142,61 @@ func TestChordsShowHowTheyArePressed(t *testing.T) {
 	}
 	h, err = Slot(Shortcuts{{Keys: "j k", Label: "Rows"}, {Keys: "Ctrl K", Label: "Commands"}})
 	if err != nil || strings.Count(string(h), "<kbd") != 3 {
+		t.Errorf("%s %v", h, err)
+	}
+}
+
+func TestSortableColumns(t *testing.T) {
+	h, err := Slot(Table{Columns: []Column{{Label: "<Name>", Sorts: true}, {Label: "Action"}}})
+	if err != nil || !strings.Contains(string(h), `<th><button type="button" class="sort">&lt;Name&gt;</button></th><th>Action</th>`) {
+		t.Errorf("%s %v", h, err)
+	}
+	if _, err := Slot(Table{Columns: []Column{{Label: "Name", Sorts: true, Href: "/"}}}); err == nil {
+		t.Error("a column sorts in the browser and on the server")
+	}
+}
+
+func TestLocalTime(t *testing.T) {
+	at := time.Date(2026, 12, 31, 15, 4, 5, 6, time.FixedZone("", 3600))
+	for want, n := range map[string]LocalTime{
+		`<time datetime="2026-12-31T14:04:05.000000006Z" data-local="">31.12.2026 14:04 UTC</time>`:           {At: at},
+		`<time datetime="2026-12-31T14:04:05.000000006Z" data-local="seconds">31.12.2026 14:04:05 UTC</time>`: {At: at, Seconds: true},
+		`<time datetime="2026-12-31T14:04:05.000000006Z" data-local="relative">31.12.2026 14:04 UTC</time>`:   {At: at, Relative: true},
+		"—":     {},
+		"Never": {Empty: "Never"},
+	} {
+		if h, err := Slot(n); err != nil || strings.TrimSpace(string(h)) != want {
+			t.Errorf("got %s %v, want %s", h, err, want)
+		}
+	}
+}
+
+func TestPlainFacets(t *testing.T) {
+	f := Facets{Plain: true, ClearAll: "Clear", ClearAllHref: "/", Rows: []Facet{{Label: "State", Values: []FacetValue{{Label: "All", Href: "/", On: true, Default: true}, {Label: "<Open>", Href: "/?s=1"}}}}}
+	h, err := Slot(f)
+	if err != nil || strings.Count(string(h), "icon-x") != 1 || !strings.Contains(string(h), "&lt;Open&gt;") || strings.Contains(string(h), "count") {
+		t.Errorf("%s %v", h, err)
+	}
+	f.Rows[0].Values[1].On = true
+	if h, _ := Slot(f); strings.Count(string(h), "icon-x") != 2 {
+		t.Errorf("a picked choice needs an x: %s", h)
+	}
+}
+
+func TestTabsKeyGoesToTheOtherTab(t *testing.T) {
+	tabs := Tabs{Label: "Format", Key: "f", Items: []Tab{{Href: "/a", Icon: IconMail, Label: "A", On: true}, {Href: "/b", Icon: IconList, Label: "B"}}}
+	if h, err := Slot(tabs); err != nil || strings.Count(string(h), `data-key="f"`) != 1 || strings.Count(string(h), "<kbd") != 1 {
+		t.Errorf("%s %v", h, err)
+	}
+	tabs.Items = tabs.Items[:1]
+	if _, err := Slot(tabs); err == nil {
+		t.Error("a key with one tab is accepted")
+	}
+}
+
+func TestPaletteSearch(t *testing.T) {
+	h, err := Slot(Palette{Search: "/hits", Page: "/search"})
+	if err != nil || !strings.Contains(string(h), ` data-search="/hits" data-page="/search"`) {
 		t.Errorf("%s %v", h, err)
 	}
 }

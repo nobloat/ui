@@ -38,6 +38,7 @@ nb.refresh = async (sel = '#main') => {
   if (!r.ok) return false;
   const next = new DOMParser().parseFromString(await r.text(), 'text/html').querySelector(sel), cur = document.querySelector(sel);
   if (!next || !cur) return false;
+  nb.localTimes(next);
   nb.morph(cur, next);
   return true;
 };
